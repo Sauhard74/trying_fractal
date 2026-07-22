@@ -3,6 +3,9 @@
 Date: 2026-07-22. Machine: macOS (Darwin 25.3.0, arm64), Homebrew 5.1.14,
 python3 = anaconda 3.13.5 (kept clean; fractal lives in a venv).
 
+Consumers of this doc: **extractor author** — sections 3, 6, 7;
+**run operator** — sections 2, 8, 9.
+
 ## 1. Installed components (verified)
 
 | Component | Command | Verified output |
@@ -45,9 +48,13 @@ retire, unretire, attach, status, list, activity, approve, pending, chat,
 update, time, config (get|set), cost (remaining|spent|breakdown)`.
 
 There is NO top-level `run`/`launch` subcommand — a run is
-`fractal node init <name> ...` (configure) then `fractal node start <name>`
+`fractal node init <name> ...` (configure) then `fractal node start <ref>`
 (launch in tmux). `--continue/--clean/--max-cost` on `start` relaunch a
 stopped node.
+
+**Node reference form:** `node init` takes the bare `<name>`; every other
+`node` subcommand takes the DOTTED id `main.<name>` (verified live with
+`start` / `status` / `activity` / `delete`).
 
 ### 2a. Cap / config flags (exact names, from `fractal node init --help`)
 
@@ -92,6 +99,10 @@ stopped node.
   `max_cost`, `max_iter_cost`, `max_step_cost`, `reserve_budget`, `timeout`,
   `iter_timeout`, `step_timeout`, `agent`, `provider`, `model`, `effort`,
   `sync`, `detached`, `local`, `blind`, `scope`, `base`, ...).
+  Retry/schedule knobs (`--step-retries`, `--step-retry-backoff`,
+  `--interval`, `--sleep`, `--wait`) are accepted at init; their individual
+  config.json persistence was not separately verified (probe node configs
+  were removed during cleanup).
 - `fractal node start` reads run parameters FROM `config.json`; only
   `--continue`, `--clean`, `--max-cost` are set at launch.
 - Post-init edits: `fractal node config get|set <node> key=value ...`
@@ -121,7 +132,9 @@ docstring to hello.py`). The JSON result object contains ALL of:
   `service_tier`, nested `cache_creation` buckets
 - `modelUsage.<slug>.*`: per-model `inputTokens`/`outputTokens`/
   `cacheReadInputTokens`/`costUSD`/`contextWindow`; slug observed:
-  `moonshotai/kimi-k3[1m]`
+  `moonshotai/kimi-k3[1m]` (env pins the bare slug `moonshotai/kimi-k3`;
+  the `[1m]` suffix is the 1M-context variant, consistent with
+  `CLAUDE_CODE_MAX_CONTEXT_TOKENS=1048576`)
 
 => The evaluation's efficiency metric can be tokens + USD + wall time.
 All three are available per headless invocation.
@@ -189,7 +202,7 @@ All three are available per headless invocation.
         config.json         # all caps/settings (section 2b)
         NODE.md             # task contract (Instructions + Completion Requirements)
         .status             # lifecycle status file (idle|active|paused|...)
-        memory/ plans/ scripts/ skills/ steps/ tmp/
+        memory/ plans/ scripts/ tmp/
         .claude/settings.json  # seeded: {"model": "best", "effortLevel": "high",
                                #   permissions.defaultMode: "bypassPermissions", ...}
         skills/             # fractal, wiki, radio, memory SKILL.md copies
@@ -236,7 +249,7 @@ CLI alternatives to raw SQL: `fractal node activity --json`,
 `fractal node cost spent|breakdown|remaining`, `fractal node list --csv`,
 `fractal node time remaining`.
 
-## 8. Cost-tracking caveat with this backend (IMPORTANT for run design)
+## 8. Cost-tracking + model-routing caveats (IMPORTANT for run design)
 
 - fractal's claude backend invokes `claude -p --output-format stream-json
   --include-partial-messages ...`. With the DEFAULT provider (vendor-native),
@@ -246,18 +259,36 @@ CLI alternatives to raw SQL: `fractal node activity --json`,
   gateway's wire cost is considered unreliable for unknown slugs.
 - Checked the LiteLLM table (2026-07-22): **no `moonshotai/kimi-k3` entry**
   (79 kimi/moonshot keys exist — k2.5/k2.6/K2-Thinking etc. — none for k3).
-  So an openrouter-routed run with model `moonshotai/kimi-k3` would be
-  UNPRICED (cost None; `--max-cost` degrades to unenforceable/warn-only).
-- Our claude setup goes through openrouter via `ANTHROPIC_BASE_URL` env, but
-  claude itself still emitted a numeric `total_cost_usd` (0.167949) on the
-  wire, and fractal's default-provider path records that wire figure.
-- => Recommendation: run fractal nodes with default provider (NO
-  `--provider` flag), agent `claude`, no `--model` (env pins kimi-k3
-  everywhere). Then baseline and fractal arms both record claude's wire
-  `total_cost_usd` — consistent, comparable USD figures. Absolute USD
-  accuracy of the gateway's number is unverified, but it is consistent
-  between arms; token counts (also present) are backend-independent ground
-  truth. Report both.
+
+### Verified probe runs (real `node start` executions, /tmp/fractal-probe)
+
+| Run | Config | `iters.model` | Outcome |
+|---|---|---|---|
+| A | default provider, no `--model` | `best` | FAILED at agent boundary — the native-provider path strips the env routing and hits the vendor endpoint without valid OAuth (auth error) |
+| B | `--provider openrouter --model moonshotai/kimi-k3 --max-cost 0.50` | `moonshotai/kimi-k3` | REFUSED pre-launch: "cost cap set but model 'moonshotai/kimi-k3' has no pricing entry; set a priced model or remove the cost cap" — hard gate, NOT warn-only |
+| C | `--provider openrouter --model moonshotai/kimi-k3`, no cost cap | `moonshotai/kimi-k3` | FAILED: "agent error (exit 1); unpriced" — ambiguous between the pricing guard firing anyway and the OpenRouter account hitting 402 credit exhaustion at that moment (the account was observed at 26,687 tokens of headroom) |
+
+### Consequences for run design
+
+- On THIS machine, kimi-k3 through fractal is effectively blocked by
+  fractal's pricing guard (definitively with cost caps; probably without).
+- The viable fractal configuration is `--provider openrouter --model
+  <LiteLLM-priced slug>` (e.g. `anthropic/claude-sonnet-4.6`) — which makes
+  `--max-cost` enforceable again.
+- FAIRNESS IMPLICATION: if the fractal arm must use a priced model, the
+  BASELINE arm must run the same model (`claude -p --model <same slug>`) to
+  keep the head-to-head same-model. Model identity is then disclosed in the
+  methodology as that slug, NOT the env-pinned kimi-k3.
+- Baseline measurement works regardless: `claude -p` reports wire
+  `total_cost_usd` even through the gateway (0.167949 on the kimi probe).
+- PRE-FLIGHT CHECK for run day: after the first iteration of the first real
+  fractal run, inspect `iters.model` + `steps.cost` in the DB before
+  committing further budget.
+- EXTRACTION NOTE: `iters.session` / `steps.session` record claude session
+  ids; usage can be rehydrated from `~/.claude/projects/*/<session>.jsonl`
+  if DB cost fields are NULL.
+- Token counts (present in both arms' records) are backend-independent
+  ground truth; USD figures are gateway-computed estimates. Report both.
 
 ## 9. Reproduction cheat-sheet
 
@@ -271,7 +302,9 @@ git init -q && git commit -q --allow-empty -m init
 ~/internship/trying_fractal/.venv/bin/fractal init --agent claude   # non-interactive
 ~/internship/trying_fractal/.venv/bin/fractal commit "baseline" --init
 ~/internship/trying_fractal/.venv/bin/fractal node init <name> \
+    --provider openrouter --model <LiteLLM-priced-slug> \
     --max-iters N --max-depth N --max-children N --max-cost USD --agent claude
+# (kimi-k3 is blocked by fractal's pricing guard — see section 8)
 # author .worktrees/main.<name>/.fractal/main.<name>/NODE.md, then:
 ~/internship/trying_fractal/.venv/bin/fractal node start main.<name>
 ```
