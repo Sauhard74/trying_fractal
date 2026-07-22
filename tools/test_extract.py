@@ -682,3 +682,13 @@ class TestCliBaseline:
                            "--out", str(tmp_path / "o.json")])
         assert rc == 2
         assert "repo" in capsys.readouterr().err.lower()
+
+    def test_malformed_claude_json_is_error(self, tmp_path, capsys):
+        run_dir = tmp_path / "t9-base"
+        make_git_repo(run_dir / "repo")
+        (run_dir / "claude.json").write_text("{not valid json")
+        rc = extract.main([str(run_dir), "--mode", "baseline",
+                           "--out", str(tmp_path / "o.json")])
+        assert rc == 2
+        err = capsys.readouterr().err
+        assert "claude.json" in err and "cannot parse" in err

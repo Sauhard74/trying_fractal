@@ -56,7 +56,7 @@ OUTPUT JSON SCHEMA (stable — rubric scores later merge under a "scores" key):
       "node_count": int, "max_depth": int,   // max dots in dotted node names
       "total_iters": int, "per_node_iters": {node: int},
       "spawn_events": int, "node_statuses": {node: status},
-      "models_seen": [str]                    // sanity: all moonshotai/kimi-k3
+      "models_seen": [str]                    // sanity: all poolside/laguna-s-2.1
     }
   } | null,
   "wiki": {                           // fractal only (null in baseline)
@@ -81,6 +81,7 @@ OUTPUT JSON SCHEMA (stable — rubric scores later merge under a "scores" key):
 }
 where GIT_STATS = {"base", "head", "commit_count", "commits": [oneline...],
                    "files_changed", "insertions", "deletions", "shortstat"}.
+A stale/partial worktree entry is {"error": str} (no GIT_STATS keys).
 
 Exit codes: 0 ok; 2 missing expected artifact (fractal DB, claude.json, or
 repo). A missing wiki dir is NOT an error — it yields wiki.present=false.
@@ -120,10 +121,13 @@ class ExtractError(Exception):
 # --------------------------------------------------------------------------
 
 def _run_git(repo, *args):
-    proc = subprocess.run(
-        ["git", "-C", str(repo), *args],
-        capture_output=True, text=True,
-    )
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(repo), *args],
+            capture_output=True, text=True, timeout=60,
+        )
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"git {' '.join(args)} timed out in {repo}")
     if proc.returncode != 0:
         raise RuntimeError(
             f"git {' '.join(args)} failed in {repo}: {proc.stderr.strip()}")
@@ -184,7 +188,10 @@ def parse_baseline_json(path):
     (duration_ms -> wall_clock_s; duration_api_ms -> api_time_s) and the
     per-model modelUsage block.
     """
-    data = json.loads(Path(path).read_text())
+    try:
+        data = json.loads(Path(path).read_text())
+    except (json.JSONDecodeError, OSError) as exc:
+        raise ExtractError(f"cannot parse claude.json {path}: {exc}") from exc
     usage = data.get("usage") or {}
     tokens = {k: int(usage.get(k) or 0) for k in TOKEN_KEYS}
     model_usage = data.get("modelUsage") or {}
@@ -401,7 +408,7 @@ def wiki_snapshot(wiki_dir):
 # per-mode extraction
 # --------------------------------------------------------------------------
 
-def extract_fractal(run_dir, repo, base, projects_root):
+def extract_fractal(repo, base, projects_root):
     repo = Path(repo)
     if not repo.is_dir():
         raise ExtractError(f"repo not found: {repo}")
@@ -416,7 +423,9 @@ def extract_fractal(run_dir, repo, base, projects_root):
         entry = {"session_id": sid, "source": "transcript"}
         transcript = find_session_transcript(projects_root, sid)
         if transcript is None:
-            entry.update(found=False, transcript=None, tokens=None)
+            entry.update(found=False, transcript=None, tokens=None,
+                         models_seen=[], assistant_messages=None,
+                         duplicate_events=None)
         else:
             parsed = parse_session_jsonl(transcript)
             entry.update(
@@ -445,7 +454,7 @@ def extract_fractal(run_dir, repo, base, projects_root):
                 worktrees[wt.name] = {"error": str(exc)}
 
     notes = [
-        "cost_usd is null: moonshotai/kimi-k3 has no pricing entry, so "
+        "cost_usd is null: poolside/laguna-s-2.1 has no pricing entry, so "
         "fractal steps.cost is empty; rehydrated token counts are the "
         "ground-truth efficiency metric (setup-notes section 8).",
     ]
@@ -469,7 +478,7 @@ def extract_fractal(run_dir, repo, base, projects_root):
     }
 
 
-def extract_baseline(run_dir, repo, base, claude_json):
+def extract_baseline(repo, base, claude_json):
     repo = Path(repo)
     if not repo.is_dir():
         raise ExtractError(f"repo not found: {repo}")
@@ -561,11 +570,11 @@ def main(argv=None):
     try:
         if args.mode == "fractal":
             base = args.base or "main"
-            result = extract_fractal(run_dir, repo, base, projects_root)
+            result = extract_fractal(repo, base, projects_root)
         else:
             claude_json = (Path(args.claude_json) if args.claude_json
                            else run_dir / "claude.json")
-            result = extract_baseline(run_dir, repo, args.base, claude_json)
+            result = extract_baseline(repo, args.base, claude_json)
     except ExtractError as exc:
         print(f"extract: error: {exc}", file=sys.stderr)
         return 2
