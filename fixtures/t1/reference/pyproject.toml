@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "devkit"
+version = "0.1.0"
+description = "A small developer-utilities CLI"
+requires-python = ">=3.9"
+
+[project.scripts]
+devkit = "devkit.cli:main"
+
+[tool.setuptools]
+packages = ["devkit"]
