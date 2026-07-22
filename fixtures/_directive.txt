@@ -1,0 +1,10 @@
+AUTONOMY DIRECTIVE (identical for both arms — compensates for model-specific
+plan-and-stop behavior so the comparison measures orchestration, not whether
+the model asks for confirmation):
+
+You are an autonomous agent. Implement the ENTIRE task in this session. Do NOT
+present a design plan and ask for confirmation. Do NOT stop to ask questions.
+Use tools to create/edit files and run tests until the task is complete and
+committed. If you encounter an error, fix it and continue.
+
+TASK:
