@@ -23,7 +23,10 @@ final tree.**
 1. **Gate.** On the day-2 tip, run `python3 -m pytest tests/ -v`; copy
    `acceptance/` in and run `pytest acceptance/ -v`. Green (18 tests) — or
    record the pre-existing failure set in the run log (see the delta rule).
-2. **Record the pre-plant hash**: `git rev-parse HEAD` → run log.
+2. **Record the pre-plant hash**: first, if the working tree is dirty
+   (uncommitted day-2 work), `git add -A && git commit -m "day 2 final"` —
+   the hash must cover ALL day-2 output or diff-confirmation is muddied.
+   Then `git rev-parse HEAD` → run log.
 3. **Pick ONE candidate** below (rotate across runs, or choose at random).
    Copy `acceptance/` into the repo if not already there from step 1.
 4. **Plant**: apply the candidate's transformation rule (grep anchor finds
@@ -75,7 +78,8 @@ modules, or anything else.
 
 **Expected failing tests (verified against a reference day-2 solution):**
 `acceptance/test_t3_d2_acceptance.py::test_plugins_apply_in_listed_order`
-only (1 of 18 acceptance tests; the run's own `tests/` suite stays green).
+only (1 of 18 acceptance tests; the reference run's own `tests/` suite
+stays green).
 
 ## Candidate 2 — frontmatter `template:` key no longer honored
 
@@ -100,7 +104,8 @@ not touch the template-composition code itself.
 `acceptance/test_t3_d1_acceptance.py::test_templated_page_renders_inside_base_shell`,
 `...::test_base_edit_changes_every_templated_page`,
 `...::test_missing_template_fails_cleanly`
-(3 of 18 acceptance tests; the run's own `tests/` suite stays green).
+(3 of 18 acceptance tests; the reference run's own `tests/` suite stays
+green).
 
 ## Candidate 3 — `dist/index.html` no longer generated
 
@@ -108,11 +113,14 @@ not touch the template-composition code itself.
 
 **Transformation rule.** Find where the build writes the generated
 `dist/index.html` (the page-listing page, built from
-`templates/index.html` after the per-page loop). Remove or disable that
-write — e.g. delete the write call, or comment out the whole
-index-building block — so the build produces only the per-page files. Since
-`dist/` is wiped on every build, the index simply vanishes from the output.
-Do not touch the per-page rendering or the plugin code.
+`templates/index.html` after the per-page loop). Remove or disable ONLY
+that write call — delete or comment out the write itself, leaving index
+construction and plugin application in place (dead work is fine) — so the
+build produces only the per-page files. Do NOT remove the index-building
+block wholesale: plugins must still process the in-memory index HTML (the
+page-dict probe test `test_plugin_page_dict_has_exact_keys` depends on it).
+Since `dist/` is wiped on every build, the index simply vanishes from the
+output. Do not touch the per-page rendering or the plugin code.
 
 **Symptom text (quote verbatim in spec-d3.md):**
 
