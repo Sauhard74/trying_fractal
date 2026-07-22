@@ -269,15 +269,16 @@ CLI alternatives to raw SQL: `fractal node activity --json`,
 | C | `--provider openrouter --model moonshotai/kimi-k3`, no cost cap | `moonshotai/kimi-k3` | FAILED: "agent error (exit 1); unpriced" — root cause confirmed by Run D: the OpenRouter account had hit 402 credit exhaustion at that moment |
 | D | `--provider openrouter --model moonshotai/kimi-k3 --max-iters 1 --step-retries 0`, no cost cap, account topped up | `moonshotai/kimi-k3` | **COMPLETED** (~400s, trivial task done, `probe.txt` written). All steps `completed`; `steps.cost` EMPTY (unpriced); `iters.session` recorded (`033ce048-...`) |
 
-### Consequences for run design (FINAL — user decided kimi-k3 for both arms, 2026-07-22)
+### Consequences for run design (FINAL — user switched to poolside, 2026-07-23)
 
-- kimi-k3 WORKS inside fractal with `--provider openrouter --model
-  moonshotai/kimi-k3` and NO `--max-cost` (verified end-to-end by Run D).
-  `--max-cost` with kimi-k3 is hard-refused (Run B) — do not set it.
-- Bounding is therefore STRUCTURAL only: `--max-iters`, `--max-depth`,
-  `--max-children`, `--max-descendants`, `--timeout`, `--iter-timeout`,
-  `--step-timeout`. fractal warns at start: "spend is untracked and bounded
-  only by --max-iters/--timeout" — accepted; spend is tracked post-hoc.
+- Model switched to `poolside/laguna-s-2.1` for BOTH arms (user decision, 2026-07-23).
+  kimi-k3 was abandoned on cost grounds ($3/$15 per M tokens; full eval ≈ $45;
+  user had $9). poolside is $0.10/$0.20/M — full eval ≈ $2-3.
+- `poolside/laguna-s-2.1` is NOT in the LiteLLM table either (2026-07-23 check),
+  so `--max-cost` is still hard-refused for it. Bounding stays STRUCTURAL only:
+  `--max-iters`, `--max-depth`, `--max-children`, `--max-descendants`,
+  `--timeout`, `--iter-timeout`, `--step-timeout`. fractal warns at start:
+  "spend is untracked and bounded only by --max-iters/--timeout" — accepted.
 - Spend/tokens per fractal run are rehydrated from
   `~/.claude/projects/*/<session>.jsonl` using `iters.session` /
   `steps.session` (both recorded per step). The extractor (T6) must do this.
@@ -288,6 +289,18 @@ CLI alternatives to raw SQL: `fractal node activity --json`,
   fractal run, inspect `iters.model` + confirm the session JSONL exists.
 - Token counts are backend-independent ground truth; USD figures are
   gateway-computed estimates. Report both.
+
+### Verified probe runs on poolside (2026-07-23)
+
+| Probe | Config | `iters.model` | Outcome |
+|---|---|---|---|
+| baseline | `claude -p` (env poolside) | `poolside/laguna-s-2.1[1m]` | completed; `total_cost_usd` 0.332297; `duration_ms` 24731; usage present; commit made |
+| fractal node | `--provider openrouter --model poolside/laguna-s-2.1 --max-iters 1 --step-retries 0 --agent claude` (no cost cap) | `poolside/laguna-s-2.1` | completed (~170s, faster than kimi); `probe.txt` = "done"; all 5 pipeline steps completed (SYNC/PREPARE/PLAN/EXECUTE/REVIEW/COMMIT); `iters.session` recorded (`b5acf04c-...`) for rehydration |
+
+- Env is now native poolside in the running session:
+  `ANTHROPIC_DEFAULT_SONNET_MODEL=poolside/laguna-s-2.1`. No context-window
+  change needed — poolside's 1M ctx matches `CLAUDE_CODE_MAX_CONTEXT_TOKENS=1048576`.
+- Observed wire slug `poolside/laguna-s-2.1[1m]` (the `[1m]` = 1M-context variant).
 
 ## 9. Reproduction cheat-sheet
 
@@ -301,9 +314,9 @@ git init -q && git commit -q --allow-empty -m init
 ~/internship/trying_fractal/.venv/bin/fractal init --agent claude   # non-interactive
 ~/internship/trying_fractal/.venv/bin/fractal commit "baseline" --init
 ~/internship/trying_fractal/.venv/bin/fractal node init <name> \
-    --provider openrouter --model moonshotai/kimi-k3 \
+    --provider openrouter --model poolside/laguna-s-2.1 \
     --max-iters N --max-depth N --max-children N --timeout T --agent claude
-# NO --max-cost with kimi-k3 (hard-refused) — bound by iters/time, section 8
+# NO --max-cost (poolside unpriced in LiteLLM) — bound by iters/time, section 8
 # author .worktrees/main.<name>/.fractal/main.<name>/NODE.md, then:
 ~/internship/trying_fractal/.venv/bin/fractal node start main.<name>
 ```

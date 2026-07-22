@@ -38,7 +38,7 @@ Three fixtures, each a self-contained seed repo with acceptance tests written up
 
 11 runs total; T3 days are small (~20 min), so cost ≈ 7 run-equivalents. Baselines via `claude -p --output-format json` for exact token/cost comparison against fractal's records.
 
-**Amendment (2026-07-22, post-setup):** model = `moonshotai/kimi-k3` for BOTH arms (user decision). fractal hard-refuses `--max-cost` with kimi-k3 (unpriced in LiteLLM), so USD cost caps are replaced by structural caps only (`--max-iters`/`--max-depth`/`--max-children`/timeouts); "tight" = depth ≤2, ≤3 children, ~20 iters/node, run timeout. fractal-arm spend/tokens are rehydrated post-hoc from claude session JSONLs via `iters.session` (verified path). Verified end-to-end: kimi node completes real work uncapped (setup-notes §8, Run D).
+**Amendment (2026-07-22 → 2026-07-23):** model = `poolside/laguna-s-2.1` for BOTH arms (user decision; kimi-k3 abandoned on cost — full eval ≈ $45 vs poolside ≈ $2-3). poolside is also unpriced in LiteLLM, so USD cost caps are replaced by structural caps only (`--max-iters`/`--max-depth`/`--max-children`/timeouts); "tight" = depth ≤2, ≤3 children, ~20 iters/node, run timeout. fractal-arm spend/tokens are rehydrated post-hoc from claude session JSONLs via `iters.session` (verified: probe node recorded session `b5acf04c-...`, all 5 pipeline steps completed, `probe.txt` written). Verified end-to-end on poolside: baseline `claude -p` completes + commits; fractal node completes real work uncapped (setup-notes §8, poolside probes). Env is native poolside in the running session.
 
 ## §3 — Metrics (frozen before first run)
 
