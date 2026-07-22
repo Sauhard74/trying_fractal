@@ -11,7 +11,7 @@
 - Date:
 - Arm: baseline / fractal-tight / fractal-loose / fractal-moderate
 - Task + fixture seed commit:
-- Model: moonshotai/kimi-k3 (both arms)
+- Model: moonshotai/kimi-k3[1m] (both arms; disclosed as such in REPORT.md)
 
 ## Caps (fractal arm; write "n/a" for baseline)
 
@@ -24,6 +24,12 @@
 - End (local):
 - Elapsed:
 - Ended by: completed / 90-min hard stop / crash / aborted
+
+## Results
+
+- Acceptance: passed/total =
+- Failing tests:
+- Wiki snapshot (T3 runs): page count / total size / near-dup pairs found:
 
 ## Interventions (target: 0 — log every one; all are disclosed in REPORT.md)
 
