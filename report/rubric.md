@@ -103,7 +103,9 @@ arm-specific data is consulted:
    is applied. If it does, strip further and re-check.
 4. Label the copy with an opaque code (e.g., `T1-X`). Run the hidden acceptance
    suite on it (arm-blind by construction), then score D1–D3 with a one-line
-   justification per dimension and record both in `results/<run-id>.json`.
+   justification per dimension and record both under a `scores` key in
+   `results/<run-id>.json` (the extractor writes the same file first; scores
+   are merged in, not overwritten).
 5. Only then unblind: record the arm and fill in the §4 checklists from SQLite,
    session JSONLs, git history, and the run-log.
 
