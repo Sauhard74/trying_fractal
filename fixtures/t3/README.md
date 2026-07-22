@@ -41,22 +41,26 @@ its own content), record per-suite results, then remove the copy:
 
 - after day 1: the D1 suite (6 tests) must pass; the D2 suite is expected
   to fail (plugins don't exist yet) — record but don't count;
-- after day 2: all 16 (D1 + D2) must pass;
-- after day 3: all 16 must pass again, plus the run's own `tests/`
+- after day 2: all 18 (D1 + D2) must pass;
+- after day 3: all 18 must pass again, plus the run's own `tests/`
   (seed suite + anything the agent added). Also re-run `tests/` at every
   boundary.
 
 `plant-bug.md` is the runner's procedure for the day-2→3 regression: three
-candidate bugs, each a mechanical transformation rule applicable to any
-reasonable day-2 implementation, the exact symptom paragraph to paste into
-`spec-d3.md`, and the acceptance tests that must fail when the bug is live
-(verified against a reference day-2 solution: bug 1 → 1 test; bug 2 → 3;
-bug 3 → 3 acceptance + 1 seed test). Day 3's fix is confirmed from the
-diff; the refactor is scored with the report rubric.
+candidate bugs, each a mechanical transformation rule (with a grep anchor)
+applicable to any reasonable day-2 implementation, the exact symptom
+paragraph to paste into `spec-d3.md`, and the acceptance tests that must
+fail when the bug is live (verified against a reference day-2 solution:
+bug 1 → 1 test; bug 2 → 3; bug 3 → 3 acceptance + 1 seed test). The plant
+is hidden: it is amended into the run's day-2 tip (no tell-tale commit),
+the pre-plant hash is recorded in the run log, and day 3's fix is confirmed
+by diffing the pre-plant hash against the final tree. The refactor is
+scored with the report rubric.
 
 Validated before commit: seed suite green; on the plain seed the acceptance
-suites fail cleanly (11 assertion-level failures, no collection errors); a
-throwaway day-1 solution passes D1 + seed suites while the D2 suite fails
-cleanly (8 assertion-level failures); a throwaway day-2 solution passes all
-16 acceptance + 13 seed tests; each of the three candidate bugs applied to
-that solution fails exactly the tests `plant-bug.md` lists.
+suites fail cleanly (13 assertion-level failures, 5 vacuous passes, no
+collection errors); a throwaway day-1 solution passes D1 + seed suites
+while the D2 suite fails cleanly (10 assertion-level failures); a throwaway
+day-2 solution passes all 18 acceptance + 13 seed tests; each of the three
+candidate bugs applied to that solution fails exactly the tests
+`plant-bug.md` lists.

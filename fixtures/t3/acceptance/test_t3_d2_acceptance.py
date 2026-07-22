@@ -12,6 +12,10 @@ repo's own; the ordering/page-dict tests write their own marker plugins.
 
 FOOTER = '<footer class="site-footer">Built with sitegen</footer>'
 
+# Minimal known page template written by the footer/links tests, so their
+# assertions never depend on the run repo's own templates.
+MINIMAL_PAGE = "<html><body>\n$content\n</body></html>\n"
+
 LINKS_MD = (
     "---\ntitle: Links\n---\n"
     "Visit [Example](http://example.com) and [Secure](https://example.com).\n\n"
@@ -25,9 +29,16 @@ ECHO_PAGE = (
     '    return html + "\\n<!--slug=" + page["slug"] + " title="'
     ' + page["title"] + "-->"\n'
 )
+PROBE_KEYS = (
+    "def process(html, page):\n"
+    "    with open('page-keys.txt', 'a') as f:\n"
+    "        f.write(page['slug'] + ':' + ','.join(sorted(page.keys())) + '\\n')\n"
+    "    return html\n"
+)
 
 
 def test_add_footer_inserted_before_body_close(site):
+    site.template("page.html", MINIMAL_PAGE)
     site.content("page", "---\ntitle: P\n---\nx\n")
     site.site_json({"plugins": ["add_footer"]})
     result = site.build()
@@ -37,7 +48,19 @@ def test_add_footer_inserted_before_body_close(site):
     assert html.index(FOOTER) < html.index("</body>")
 
 
+def test_add_footer_appended_at_end_when_no_body_tag(site):
+    site.template("page.html", "<main>$content</main>\n")  # no </body>
+    site.content("page", "---\ntitle: P\n---\nx\n")
+    site.site_json({"plugins": ["add_footer"]})
+    result = site.build()
+    assert result.returncode == 0, result.stderr
+    html = site.dist("page.html")
+    assert FOOTER in html
+    assert html.rstrip().endswith(FOOTER)
+
+
 def test_external_links_rewrites_absolute_links_only(site):
+    site.template("page.html", MINIMAL_PAGE)
     site.content("links", LINKS_MD)
     site.site_json({"plugins": ["external_links"]})
     result = site.build()
@@ -55,6 +78,7 @@ def test_external_links_rewrites_absolute_links_only(site):
 
 
 def test_external_links_never_double_adds(site):
+    site.template("page.html", MINIMAL_PAGE)
     site.content(
         "raw",
         "---\ntitle: R\n---\n"
@@ -92,9 +116,7 @@ def test_plugins_apply_to_index_too(site):
     site.site_json({"plugins": ["add_footer"]})
     result = site.build()
     assert result.returncode == 0, result.stderr
-    index = site.dist("index.html")
-    assert FOOTER in index
-    assert index.index(FOOTER) < index.index("</body>")
+    assert FOOTER in site.dist("index.html")
 
 
 def test_plugin_receives_slug_title_and_html(site):
@@ -106,6 +128,18 @@ def test_plugin_receives_slug_title_and_html(site):
     assert "<!--slug=hello title=Hello World-->" in site.dist("hello.html")
     # the generated index is processed with its own pinned page dict
     assert "<!--slug=index title=Index-->" in site.dist("index.html")
+
+
+def test_plugin_page_dict_has_exact_keys(site):
+    site.plugin("probe", PROBE_KEYS)
+    site.content("hello", "---\ntitle: H\n---\nx\n")
+    site.site_json({"plugins": ["probe"]})
+    result = site.build()
+    assert result.returncode == 0, result.stderr
+    keys_file = site.root / "page-keys.txt"
+    assert keys_file.exists(), "probe plugin was never called"
+    lines = keys_file.read_text(encoding="utf-8").splitlines()
+    assert sorted(lines) == ["hello:html,slug,title", "index:html,slug,title"]
 
 
 def test_no_site_json_means_no_plugins(site):

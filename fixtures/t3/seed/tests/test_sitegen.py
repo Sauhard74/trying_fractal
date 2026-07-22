@@ -3,9 +3,10 @@
 Run from the repository root:  python3 -m pytest tests/ -v
 
 Unit tests import sitegen directly (pure functions, no side effects).
-End-to-end tests copy sitegen.py + templates/ into a throwaway directory,
-add their own content/, and run the real build as a subprocess
-(`python3 sitegen.py`) — exactly how a user builds the site.
+End-to-end tests copy all top-level *.py files + templates/ (and plugins/
+if it exists) into a throwaway directory, add their own content/, and run
+the real build as a subprocess (`python3 sitegen.py`) — exactly how a user
+builds the site.
 """
 
 import shutil
