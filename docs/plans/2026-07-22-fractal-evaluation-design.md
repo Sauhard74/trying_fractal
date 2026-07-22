@@ -36,7 +36,9 @@ Three fixtures, each a self-contained seed repo with acceptance tests written up
 | T3 | fractal ×3 days | moderate |
 | T3 | baseline ×3 days | single `claude` session/day, fresh context each day |
 
-11 runs total; T3 days are small (~20 min), so cost ≈ 7 run-equivalents. Baselines via `claude -p --output-format json` for exact token/cost comparison against fractal's SQLite cost ledger.
+11 runs total; T3 days are small (~20 min), so cost ≈ 7 run-equivalents. Baselines via `claude -p --output-format json` for exact token/cost comparison against fractal's records.
+
+**Amendment (2026-07-22, post-setup):** model = `moonshotai/kimi-k3` for BOTH arms (user decision). fractal hard-refuses `--max-cost` with kimi-k3 (unpriced in LiteLLM), so USD cost caps are replaced by structural caps only (`--max-iters`/`--max-depth`/`--max-children`/timeouts); "tight" = depth ≤2, ≤3 children, ~20 iters/node, run timeout. fractal-arm spend/tokens are rehydrated post-hoc from claude session JSONLs via `iters.session` (verified path). Verified end-to-end: kimi node completes real work uncapped (setup-notes §8, Run D).
 
 ## §3 — Metrics (frozen before first run)
 

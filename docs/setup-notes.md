@@ -266,29 +266,28 @@ CLI alternatives to raw SQL: `fractal node activity --json`,
 |---|---|---|---|
 | A | default provider, no `--model` | `best` | FAILED at agent boundary — the native-provider path strips the env routing and hits the vendor endpoint without valid OAuth (auth error) |
 | B | `--provider openrouter --model moonshotai/kimi-k3 --max-cost 0.50` | `moonshotai/kimi-k3` | REFUSED pre-launch: "cost cap set but model 'moonshotai/kimi-k3' has no pricing entry; set a priced model or remove the cost cap" — hard gate, NOT warn-only |
-| C | `--provider openrouter --model moonshotai/kimi-k3`, no cost cap | `moonshotai/kimi-k3` | FAILED: "agent error (exit 1); unpriced" — ambiguous between the pricing guard firing anyway and the OpenRouter account hitting 402 credit exhaustion at that moment (the account was observed at 26,687 tokens of headroom) |
+| C | `--provider openrouter --model moonshotai/kimi-k3`, no cost cap | `moonshotai/kimi-k3` | FAILED: "agent error (exit 1); unpriced" — root cause confirmed by Run D: the OpenRouter account had hit 402 credit exhaustion at that moment |
+| D | `--provider openrouter --model moonshotai/kimi-k3 --max-iters 1 --step-retries 0`, no cost cap, account topped up | `moonshotai/kimi-k3` | **COMPLETED** (~400s, trivial task done, `probe.txt` written). All steps `completed`; `steps.cost` EMPTY (unpriced); `iters.session` recorded (`033ce048-...`) |
 
-### Consequences for run design
+### Consequences for run design (FINAL — user decided kimi-k3 for both arms, 2026-07-22)
 
-- On THIS machine, kimi-k3 through fractal is effectively blocked by
-  fractal's pricing guard (definitively with cost caps; probably without).
-- The viable fractal configuration is `--provider openrouter --model
-  <LiteLLM-priced slug>` (e.g. `anthropic/claude-sonnet-4.6`) — which makes
-  `--max-cost` enforceable again.
-- FAIRNESS IMPLICATION: if the fractal arm must use a priced model, the
-  BASELINE arm must run the same model (`claude -p --model <same slug>`) to
-  keep the head-to-head same-model. Model identity is then disclosed in the
-  methodology as that slug, NOT the env-pinned kimi-k3.
-- Baseline measurement works regardless: `claude -p` reports wire
-  `total_cost_usd` even through the gateway (0.167949 on the kimi probe).
+- kimi-k3 WORKS inside fractal with `--provider openrouter --model
+  moonshotai/kimi-k3` and NO `--max-cost` (verified end-to-end by Run D).
+  `--max-cost` with kimi-k3 is hard-refused (Run B) — do not set it.
+- Bounding is therefore STRUCTURAL only: `--max-iters`, `--max-depth`,
+  `--max-children`, `--max-descendants`, `--timeout`, `--iter-timeout`,
+  `--step-timeout`. fractal warns at start: "spend is untracked and bounded
+  only by --max-iters/--timeout" — accepted; spend is tracked post-hoc.
+- Spend/tokens per fractal run are rehydrated from
+  `~/.claude/projects/*/<session>.jsonl` using `iters.session` /
+  `steps.session` (both recorded per step). The extractor (T6) must do this.
+- FAIRNESS: both arms run kimi-k3 — baseline via env-pinned `claude -p`
+  (wire `total_cost_usd` present), fractal via explicit `--model`. Same
+  model, same gateway. Methodology discloses `moonshotai/kimi-k3[1m]`.
 - PRE-FLIGHT CHECK for run day: after the first iteration of the first real
-  fractal run, inspect `iters.model` + `steps.cost` in the DB before
-  committing further budget.
-- EXTRACTION NOTE: `iters.session` / `steps.session` record claude session
-  ids; usage can be rehydrated from `~/.claude/projects/*/<session>.jsonl`
-  if DB cost fields are NULL.
-- Token counts (present in both arms' records) are backend-independent
-  ground truth; USD figures are gateway-computed estimates. Report both.
+  fractal run, inspect `iters.model` + confirm the session JSONL exists.
+- Token counts are backend-independent ground truth; USD figures are
+  gateway-computed estimates. Report both.
 
 ## 9. Reproduction cheat-sheet
 
@@ -302,9 +301,9 @@ git init -q && git commit -q --allow-empty -m init
 ~/internship/trying_fractal/.venv/bin/fractal init --agent claude   # non-interactive
 ~/internship/trying_fractal/.venv/bin/fractal commit "baseline" --init
 ~/internship/trying_fractal/.venv/bin/fractal node init <name> \
-    --provider openrouter --model <LiteLLM-priced-slug> \
-    --max-iters N --max-depth N --max-children N --max-cost USD --agent claude
-# (kimi-k3 is blocked by fractal's pricing guard — see section 8)
+    --provider openrouter --model moonshotai/kimi-k3 \
+    --max-iters N --max-depth N --max-children N --timeout T --agent claude
+# NO --max-cost with kimi-k3 (hard-refused) — bound by iters/time, section 8
 # author .worktrees/main.<name>/.fractal/main.<name>/NODE.md, then:
 ~/internship/trying_fractal/.venv/bin/fractal node start main.<name>
 ```
