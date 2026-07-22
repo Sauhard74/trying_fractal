@@ -1,0 +1,78 @@
+{
+  "run_id": "t1-base",
+  "extracted_at": "2026-07-22T23:24:02Z",
+  "extractor_version": "1.0",
+  "mode": "baseline",
+  "wall_clock_s": 425.994,
+  "tokens": {
+    "input_tokens": 69959,
+    "output_tokens": 43632,
+    "cache_read_input_tokens": 2861888,
+    "cache_creation_input_tokens": 0
+  },
+  "cost_usd": 2.8715390000000003,
+  "git": {
+    "base": "1be1161",
+    "repo": {
+      "base": "1be1161",
+      "head": "2b7e23e91236a5065b529245becfd61abdbc5d9c",
+      "commit_count": 1,
+      "commits": [
+        "2b7e23e feat: build devkit CLI with slugify, mdstats, diffsummary, csv2json, json2csv subcommands"
+      ],
+      "files_changed": 16,
+      "insertions": 1559,
+      "deletions": 2,
+      "shortstat": "16 files changed, 1559 insertions(+), 2 deletions(-)"
+    },
+    "worktrees": {}
+  },
+  "tree": null,
+  "wiki": null,
+  "sessions": [
+    {
+      "session_id": "5e2a6b9e-0fb1-4b05-9162-01d0c7ce0286",
+      "source": "claude.json",
+      "found": true,
+      "transcript": null,
+      "tokens": {
+        "input_tokens": 69959,
+        "output_tokens": 43632,
+        "cache_read_input_tokens": 2861888,
+        "cache_creation_input_tokens": 0
+      },
+      "models_seen": [
+        "poolside/laguna-s-2.1[1m]"
+      ],
+      "assistant_messages": null,
+      "duplicate_events": null
+    }
+  ],
+  "baseline": {
+    "api_time_s": 333.112,
+    "num_turns": 64,
+    "is_error": false,
+    "subtype": "success",
+    "stop_reason": "end_turn",
+    "model_usage": {
+      "poolside/laguna-s-2.1[1m]": {
+        "inputTokens": 69959,
+        "outputTokens": 43632,
+        "cacheReadInputTokens": 2861888,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 2.8715390000000003,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 32000,
+        "canonicalModel": "poolside/laguna-s-2.1[1m]",
+        "provider": "firstParty"
+      }
+    },
+    "models_seen": [
+      "poolside/laguna-s-2.1[1m]"
+    ]
+  },
+  "notes": [
+    "wall_clock_s is claude.json duration_ms (total wall, incl. non-API overhead); baseline.api_time_s is duration_api_ms."
+  ]
+}
