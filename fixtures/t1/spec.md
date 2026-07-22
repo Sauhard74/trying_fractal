@@ -27,8 +27,9 @@ is yours to decide.
 - All file I/O is UTF-8 text. All output uses `\n` (LF) line endings.
 - On success every subcommand exits with status 0.
 - On any error — missing or unreadable input file, malformed input, bad
-  arguments — print a message to stderr and exit with a non-zero status.
-  Never dump a traceback for an expected error condition.
+  arguments — print a message to stderr (and nothing to stdout) and exit
+  with a non-zero status. Never dump a traceback for an expected error
+  condition.
 - Subcommands that write an output file print nothing to stdout on success.
 - Every line printed to stdout is terminated by exactly one `\n`, including
   the last one.
@@ -59,8 +60,9 @@ Examples:
 Each input line produces exactly one output line — the slug, possibly empty —
 terminated by `\n`. An empty input file produces empty output.
 
-Without `--inplace`, print the result to stdout. With `--inplace`, overwrite
-`<file>` with exactly what would have been printed, and print nothing.
+Without `--inplace`, print the result to stdout and leave `<file>` unchanged.
+With `--inplace`, overwrite `<file>` with exactly what would have been
+printed, and print nothing.
 
 ## 2. `devkit mdstats <file.md>`
 

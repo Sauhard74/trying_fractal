@@ -27,7 +27,9 @@ def _devkit():
 
 
 def run_devkit(*args):
-    return subprocess.run([_devkit(), *args], capture_output=True, text=True)
+    return subprocess.run(
+        [_devkit(), *args], capture_output=True, encoding="utf-8", timeout=30
+    )
 
 
 def write_file(tmp_path, name, content):
@@ -291,3 +293,4 @@ def test_missing_input_file_errors_cleanly(tmp_path):
     assert r.returncode != 0
     assert r.stdout == ""
     assert r.stderr.strip() != ""
+    assert "Traceback" not in r.stderr
