@@ -119,7 +119,7 @@ git add fixtures/t1 && git commit -m "Add T1 fixture: spec, hidden acceptance te
 **Files:**
 - Create: `fixtures/t2/seed/` — working stdlib-only web app: `app.py` (wsgiref server), `models.py` (Task: id, title, done, created_at), `storage.py` (JSON-file store), `templates/list.html`, `tests/test_app.py` (passing)
 - Create: `fixtures/t2/spec.md`
-- Create: `fixtures/t2/acceptance/test_features.py` (hidden)
+- Create: `fixtures/t2/acceptance/test_t2_features_acceptance.py` (hidden; unique basename to avoid pytest collisions)
 
 **Pinned feature spec (verbatim into spec.md):**
 1. **Due dates:** `Task.due` (ISO `YYYY-MM-DD` or null); `POST /tasks` accepts `due`; `GET /?overdue=1` shows only overdue (due < today, not done); overdue rows get `class="overdue"`.
