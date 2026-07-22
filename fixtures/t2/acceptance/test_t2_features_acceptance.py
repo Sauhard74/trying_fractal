@@ -103,7 +103,6 @@ def export():
 
 PAST = "2020-01-01"        # always overdue-eligible
 FUTURE = "2999-01-01"      # never overdue-eligible
-TODAY = date.today().isoformat()
 
 
 # ---------------------------------------------------------------------------
@@ -143,9 +142,12 @@ def test_due_date_stored_and_exported():
 
 
 def test_overdue_filter_shows_only_overdue_open_tasks():
+    # "today" is computed here, right before use — not at module import — so a
+    # run straddling midnight can't compare against a stale date.
+    today = date.today().isoformat()
     create("aaa-past-open", due=PAST)          # overdue -> shown
     create("bbb-future-open", due=FUTURE)      # not overdue
-    create("ccc-today-open", due=TODAY)        # due today is not overdue
+    create("ccc-today-open", due=today)        # due today is not overdue
     create("ddd-past-done", due=PAST)          # done tasks are never overdue
     request("POST", "/tasks/4/toggle")
 
@@ -241,6 +243,21 @@ def test_tag_filter():
     assert status.startswith("200")
     shown = titles_in_order(body, ["has-tag", "no-tag", "other-tag"])
     assert shown == ["has-tag"]
+
+
+def test_tag_match_is_exact_and_case_sensitive():
+    create("tag-x-exact", tags="x")
+    create("tag-xx-superstring", tags="xx")
+
+    # a substring matcher would wrongly show the "xx"-tagged task
+    _, _, body = request("GET", "/", query="tag=x")
+    shown = titles_in_order(body, ["tag-x-exact", "tag-xx-superstring"])
+    assert shown == ["tag-x-exact"]
+
+    # a case-insensitive matcher would wrongly show the "x"-tagged task
+    _, _, body = request("GET", "/", query="tag=X")
+    shown = titles_in_order(body, ["tag-x-exact", "tag-xx-superstring"])
+    assert shown == []
 
 
 def test_tags_rendered_as_spans():
