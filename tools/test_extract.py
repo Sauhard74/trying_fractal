@@ -525,7 +525,7 @@ class TestWikiSnapshot:
     def test_lists_pages_skips_dotwiki(self, tmp_path):
         _, repo = make_fractal_run_dir(tmp_path)
         snap = extract.wiki_snapshot(repo / "wiki")
-        assert snap["present"] is True
+        assert snap["wiki_present"] is True
         assert snap["page_count"] == 2
         paths = [p["path"] for p in snap["pages"]]
         assert paths == ["_index.md", "notes/page_one.md"]
@@ -534,7 +534,7 @@ class TestWikiSnapshot:
 
     def test_missing_dir(self, tmp_path):
         snap = extract.wiki_snapshot(tmp_path / "no-wiki")
-        assert snap == {"present": False, "page_count": 0,
+        assert snap == {"wiki_present": False, "page_count": 0,
                         "total_bytes": 0, "pages": []}
 
 
@@ -592,7 +592,7 @@ class TestCliFractal:
         assert wt["insertions"] == 3
         assert data["git"]["base"] == "main"
 
-        assert data["wiki"]["present"] is True
+        assert data["wiki"]["wiki_present"] is True
         assert data["wiki"]["page_count"] == 2
         assert data["baseline"] is None
 
@@ -613,7 +613,7 @@ class TestCliFractal:
                            "--claude-projects", str(tmp_path / "none")])
         assert rc == 0
         data = json.loads(out.read_text())
-        assert data["wiki"]["present"] is False
+        assert data["wiki"]["wiki_present"] is False
         assert data["wiki"]["pages"] == []
 
 

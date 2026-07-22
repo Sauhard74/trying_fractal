@@ -60,7 +60,7 @@ OUTPUT JSON SCHEMA (stable — rubric scores later merge under a "scores" key):
     }
   } | null,
   "wiki": {                           // fractal only (null in baseline)
-    "present": bool, "page_count": int, "total_bytes": int,
+    "wiki_present": bool, "page_count": int, "total_bytes": int,
     "pages": [{"path": rel, "bytes": int}]    // .wiki/ tool dir excluded
   } | null,
   "sessions": [                       // fractal: one per DB session id;
@@ -381,7 +381,7 @@ def wiki_snapshot(wiki_dir):
     directory inside the wiki is excluded. A missing dir is not an error."""
     wiki_dir = Path(wiki_dir)
     if not wiki_dir.is_dir():
-        return {"present": False, "page_count": 0, "total_bytes": 0,
+        return {"wiki_present": False, "page_count": 0, "total_bytes": 0,
                 "pages": []}
     pages = []
     for page in sorted(wiki_dir.rglob("*.md")):
@@ -390,7 +390,7 @@ def wiki_snapshot(wiki_dir):
             continue
         pages.append({"path": str(rel), "bytes": page.stat().st_size})
     return {
-        "present": True,
+        "wiki_present": True,
         "page_count": len(pages),
         "total_bytes": sum(p["bytes"] for p in pages),
         "pages": pages,
