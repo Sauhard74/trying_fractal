@@ -1,0 +1,368 @@
+{
+  "run_id": "t1-fractal-tight",
+  "extracted_at": "2026-07-23T00:11:56Z",
+  "extractor_version": "1.0",
+  "mode": "fractal",
+  "wall_clock_s": 1802.268,
+  "tokens": {
+    "input_tokens": 145929,
+    "output_tokens": 113327,
+    "cache_read_input_tokens": 3577280,
+    "cache_creation_input_tokens": 0
+  },
+  "cost_usd": null,
+  "git": {
+    "base": "e9c51cf",
+    "repo": {
+      "base": "e9c51cf",
+      "head": "e9c51cfe265f2db085f2308c21cf1092a4b6e171",
+      "commit_count": 0,
+      "commits": [],
+      "files_changed": 0,
+      "insertions": 0,
+      "deletions": 0,
+      "shortstat": ""
+    },
+    "worktrees": {
+      "main.main": {
+        "base": "e9c51cf",
+        "head": "b923fed0ee3de66fa2e62cf309ff6b77da5b81e9",
+        "commit_count": 1,
+        "commits": [
+          "b923fed main.main: iteration 1.1 (failed on EXECUTE)"
+        ],
+        "files_changed": 29,
+        "insertions": 1941,
+        "deletions": 0,
+        "shortstat": "29 files changed, 1941 insertions(+)"
+      }
+    }
+  },
+  "tree": {
+    "db": {
+      "path": "results/t1-fractal-tight/repo/.fractal/main/.db",
+      "row_counts": {
+        "nodes": 1,
+        "runs": 1,
+        "iters": 1,
+        "steps": 9,
+        "events": 4,
+        "signals": 1,
+        "messages": 6
+      },
+      "nodes": [
+        {
+          "node_id": 1,
+          "node": "main.main",
+          "title": "Main",
+          "status": "exited",
+          "max_cost": null,
+          "max_depth": 2,
+          "max_children": 3,
+          "max_descendants": null,
+          "created_at": "2026-07-22T23:39:13.779Z"
+        }
+      ],
+      "runs": [
+        {
+          "run_id": 1,
+          "node": "main.main",
+          "parent_run_id": null,
+          "agent": "claude",
+          "max_cost": null,
+          "status": "exited",
+          "exit_code": 1,
+          "metadata": "Timed out at iteration 1.1 (30m total)",
+          "started_at": "2026-07-22T23:39:39.948Z",
+          "ended_at": "2026-07-23T00:09:42.216Z"
+        }
+      ],
+      "iters": [
+        {
+          "iter_id": 1,
+          "node": "main.main",
+          "run_id": 1,
+          "iter": 1,
+          "agent": "claude",
+          "model": "poolside/laguna-s-2.1",
+          "session": "5e593bf2-21b8-489f-bb62-1cd1b430968d",
+          "status": "failed",
+          "exit_code": 1,
+          "metadata": "EXECUTE timed out (20s)",
+          "started_at": "2026-07-22T23:39:40.062Z",
+          "ended_at": "2026-07-23T00:09:42.189Z"
+        }
+      ],
+      "steps": [
+        {
+          "step_id": 1,
+          "node": "main.main",
+          "iter_id": 1,
+          "run_id": 1,
+          "step": 1,
+          "step_name": "SYNC",
+          "agent": "claude",
+          "model": "poolside/laguna-s-2.1",
+          "session": "5e593bf2-21b8-489f-bb62-1cd1b430968d",
+          "status": "completed",
+          "exit_code": 0,
+          "cost": null,
+          "approved": null,
+          "metadata": "",
+          "started_at": "2026-07-22T23:39:40.075Z",
+          "ended_at": "2026-07-22T23:40:39.152Z"
+        },
+        {
+          "step_id": 2,
+          "node": "main.main",
+          "iter_id": 1,
+          "run_id": 1,
+          "step": 1,
+          "step_name": "PREPARE",
+          "agent": "claude",
+          "model": "poolside/laguna-s-2.1",
+          "session": "5e593bf2-21b8-489f-bb62-1cd1b430968d",
+          "status": "completed",
+          "exit_code": 0,
+          "cost": null,
+          "approved": null,
+          "metadata": "",
+          "started_at": "2026-07-22T23:40:39.154Z",
+          "ended_at": "2026-07-22T23:41:09.819Z"
+        },
+        {
+          "step_id": 3,
+          "node": "main.main",
+          "iter_id": 1,
+          "run_id": 1,
+          "step": 2,
+          "step_name": "SYNC",
+          "agent": "claude",
+          "model": "poolside/laguna-s-2.1",
+          "session": "5e593bf2-21b8-489f-bb62-1cd1b430968d",
+          "status": "completed",
+          "exit_code": 0,
+          "cost": null,
+          "approved": null,
+          "metadata": "",
+          "started_at": "2026-07-22T23:41:09.825Z",
+          "ended_at": "2026-07-22T23:41:31.247Z"
+        },
+        {
+          "step_id": 4,
+          "node": "main.main",
+          "iter_id": 1,
+          "run_id": 1,
+          "step": 2,
+          "step_name": "PLAN",
+          "agent": "claude",
+          "model": "poolside/laguna-s-2.1",
+          "session": "5e593bf2-21b8-489f-bb62-1cd1b430968d",
+          "status": "completed",
+          "exit_code": 0,
+          "cost": null,
+          "approved": null,
+          "metadata": "",
+          "started_at": "2026-07-22T23:41:31.250Z",
+          "ended_at": "2026-07-22T23:43:09.115Z"
+        },
+        {
+          "step_id": 5,
+          "node": "main.main",
+          "iter_id": 1,
+          "run_id": 1,
+          "step": 3,
+          "step_name": "SYNC",
+          "agent": "claude",
+          "model": "poolside/laguna-s-2.1",
+          "session": "5e593bf2-21b8-489f-bb62-1cd1b430968d",
+          "status": "completed",
+          "exit_code": 0,
+          "cost": null,
+          "approved": null,
+          "metadata": "",
+          "started_at": "2026-07-22T23:43:09.120Z",
+          "ended_at": "2026-07-22T23:43:30.189Z"
+        },
+        {
+          "step_id": 6,
+          "node": "main.main",
+          "iter_id": 1,
+          "run_id": 1,
+          "step": 3,
+          "step_name": "EXECUTE",
+          "agent": "claude",
+          "model": "poolside/laguna-s-2.1",
+          "session": "5e593bf2-21b8-489f-bb62-1cd1b430968d",
+          "status": "failed",
+          "exit_code": 1,
+          "cost": null,
+          "approved": null,
+          "metadata": "agent error (exit 1); unpriced",
+          "started_at": "2026-07-22T23:43:30.192Z",
+          "ended_at": "2026-07-23T00:09:10.657Z"
+        },
+        {
+          "step_id": 7,
+          "node": "main.main",
+          "iter_id": 1,
+          "run_id": 1,
+          "step": 3,
+          "step_name": "EXECUTE",
+          "agent": "claude",
+          "model": "poolside/laguna-s-2.1",
+          "session": "5e593bf2-21b8-489f-bb62-1cd1b430968d",
+          "status": "exited",
+          "exit_code": 1,
+          "cost": null,
+          "approved": null,
+          "metadata": "timed out; retry; unpriced",
+          "started_at": "2026-07-23T00:09:20.781Z",
+          "ended_at": "2026-07-23T00:09:41.431Z"
+        },
+        {
+          "step_id": 8,
+          "node": "main.main",
+          "iter_id": 1,
+          "run_id": 1,
+          "step": 4,
+          "step_name": "REVIEW",
+          "agent": null,
+          "model": null,
+          "session": null,
+          "status": "stopped",
+          "exit_code": 0,
+          "cost": 0.0,
+          "approved": null,
+          "metadata": "failed on EXECUTE",
+          "started_at": "2026-07-23T00:09:41.432Z",
+          "ended_at": "2026-07-23T00:09:41.433Z"
+        },
+        {
+          "step_id": 9,
+          "node": "main.main",
+          "iter_id": 1,
+          "run_id": 1,
+          "step": 5,
+          "step_name": "COMMIT",
+          "agent": null,
+          "model": null,
+          "session": null,
+          "status": "stopped",
+          "exit_code": 0,
+          "cost": 0.0,
+          "approved": null,
+          "metadata": "failed on EXECUTE",
+          "started_at": "2026-07-23T00:09:41.436Z",
+          "ended_at": "2026-07-23T00:09:41.437Z"
+        }
+      ],
+      "events": [
+        {
+          "event_id": 1,
+          "node": "main.main",
+          "step_id": null,
+          "iter_id": null,
+          "run_id": null,
+          "event": "init",
+          "actor": "operator",
+          "status": "completed",
+          "exit_code": null,
+          "metadata": "e9c51cfe265f2db085f2308c21cf1092a4b6e171",
+          "created_at": "2026-07-22T23:39:12.282Z"
+        },
+        {
+          "event_id": 2,
+          "node": "main",
+          "step_id": null,
+          "iter_id": null,
+          "run_id": null,
+          "event": "spawn",
+          "actor": "operator",
+          "status": "completed",
+          "exit_code": null,
+          "metadata": "main.main",
+          "created_at": "2026-07-22T23:39:13.779Z"
+        },
+        {
+          "event_id": 3,
+          "node": "main.main",
+          "step_id": null,
+          "iter_id": null,
+          "run_id": null,
+          "event": "start",
+          "actor": "operator",
+          "status": "completed",
+          "exit_code": null,
+          "metadata": "",
+          "created_at": "2026-07-22T23:39:39.077Z"
+        },
+        {
+          "event_id": 4,
+          "node": "main.main",
+          "step_id": 7,
+          "iter_id": 1,
+          "run_id": 1,
+          "event": "commit",
+          "actor": "main.main",
+          "status": "completed",
+          "exit_code": null,
+          "metadata": "b923fed0ee3de66fa2e62cf309ff6b77da5b81e9",
+          "created_at": "2026-07-23T00:09:42.150Z"
+        }
+      ],
+      "steps_cost_total": 0.0,
+      "steps_with_cost": 2
+    },
+    "metrics": {
+      "node_count": 1,
+      "max_depth": 1,
+      "total_iters": 1,
+      "per_node_iters": {
+        "main.main": 1
+      },
+      "spawn_events": 1,
+      "node_statuses": {
+        "main.main": "exited"
+      },
+      "models_seen": [
+        "poolside/laguna-s-2.1"
+      ]
+    }
+  },
+  "wiki": {
+    "wiki_present": true,
+    "page_count": 1,
+    "total_bytes": 123,
+    "pages": [
+      {
+        "path": "_index.md",
+        "bytes": 123
+      }
+    ]
+  },
+  "sessions": [
+    {
+      "session_id": "5e593bf2-21b8-489f-bb62-1cd1b430968d",
+      "source": "transcript",
+      "found": true,
+      "transcript": "/Users/sauhardgupta/.claude/projects/-Users-sauhardgupta-internship-trying-fractal-results-t1-fractal-tight-repo--worktrees-main-main/5e593bf2-21b8-489f-bb62-1cd1b430968d.jsonl",
+      "tokens": {
+        "input_tokens": 145929,
+        "output_tokens": 113327,
+        "cache_read_input_tokens": 3577280,
+        "cache_creation_input_tokens": 0
+      },
+      "models_seen": [
+        "<synthetic>",
+        "poolside/laguna-s-2.1"
+      ],
+      "assistant_messages": 53,
+      "duplicate_events": 129
+    }
+  ],
+  "baseline": null,
+  "notes": [
+    "cost_usd is null: poolside/laguna-s-2.1 has no pricing entry, so fractal steps.cost is empty; rehydrated token counts are the ground-truth efficiency metric (setup-notes section 8)."
+  ]
+}
